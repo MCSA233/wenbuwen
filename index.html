@@ -188,6 +188,7 @@
             <div class="verdict-tools">
               <button class="tool-btn" id="copyVerdict" type="button">复制结论</button>
               <button class="tool-btn" id="downloadJson" type="button">下载 JSON 摘要</button>
+              <button class="tool-btn" id="jumpReport" type="button">写进作业 / 论文 ↓</button>
             </div>
           </div>
 
@@ -219,6 +220,40 @@
             <p id="verdictRules"></p>
             <p class="field-note">不是统计检验的“通过证书”，只是一张把多种合理做法放在一起的体检单。p 值、选择集都依赖约定，详见下方「边界」。</p>
           </details>
+        </article>
+
+        <!-- 03b REPORT KIT (2026-12-25) -->
+        <article class="report-kit" id="reportKit" aria-labelledby="reportKitTitle">
+          <div class="rk-head">
+            <div class="rk-heading">
+              <p class="rk-kicker"><span>TAKE IT WITH YOU</span><span aria-hidden="true">/</span><span>把结论带走</span></p>
+              <h3 id="reportKitTitle">写进作业 / 论文里，怎么说</h3>
+              <p class="rk-sub">按这次真实结果自动写好三段。可以改，但别把「不确定」改成「证明」。</p>
+            </div>
+            <div class="rk-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="rkCopyAll" data-rk-copy="all">复制整段</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="printReport">打印 / 存 PDF</button>
+            </div>
+          </div>
+          <div class="rk-rows">
+            <section class="rk-row" aria-labelledby="rkResultLabel">
+              <div class="rk-label"><span class="rk-num">01</span><h4 id="rkResultLabel">结果句</h4><small>结论 + 最关键的那个选择</small></div>
+              <p class="rk-text" id="rkResult">—</p>
+              <button type="button" class="rk-copy" data-rk-copy="result" aria-label="复制结果句">复制</button>
+            </section>
+            <section class="rk-row" aria-labelledby="rkMethodLabel">
+              <div class="rk-label"><span class="rk-num">02</span><h4 id="rkMethodLabel">方法句</h4><small>模型、选择集、阈值</small></div>
+              <p class="rk-text" id="rkMethod">—</p>
+              <button type="button" class="rk-copy" data-rk-copy="method" aria-label="复制方法句">复制</button>
+            </section>
+            <section class="rk-row" aria-labelledby="rkLimitsLabel">
+              <div class="rk-label"><span class="rk-num">03</span><h4 id="rkLimitsLabel">边界句</h4><small>别让读者以为这是证明</small></div>
+              <p class="rk-text" id="rkLimits">—</p>
+              <button type="button" class="rk-copy" data-rk-copy="limits" aria-label="复制边界句">复制</button>
+            </section>
+          </div>
+          <p class="rk-note">数字来自刚才这次体检，完整逐模型结果在「下载 JSON 摘要」里。<a href="#limits">先看完整边界 →</a></p>
+          <p class="rk-status" id="rkStatus" role="status" aria-live="polite"></p>
         </article>
       </section>
 
@@ -370,6 +405,7 @@
 
   <noscript><div class="noscript">稳不稳 需要 JavaScript 才能工作。所有计算都在你的浏览器本地完成，不会上传数据。</div></noscript>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="print-sheet" id="printSheet" aria-hidden="true"></div>
 
   <script src="stats.js"></script>
   <script src="demo-data.js"></script>

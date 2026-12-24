@@ -328,6 +328,55 @@
   }
 
   /* ============================== 03 结论 ============================== */
+
+  /* ============================== 03b 把结论带走 ============================== */
+  function reportTexts() {
+    var res = state.result; if (!res) return null;
+    var v = res.verdict;
+    var dataLabel = state.isDemo ? '本页模拟数据（120 名虚构学生，仅演示）' : '本地上传数据（' + (state.fileName || 'CSV') + '）';
+    var result = '基于' + dataLabel + '，换合理做法后结论为「' + v.label + '」：' + v.sentence;
+    if (res.dimensions.length && res.dimensions[0].gap > 0) {
+      var d = res.dimensions[0], lb = dimLabels(d);
+      result += ' 其中影响最大的是：' + d.title + ' —— ' + lb.withText + '时显著率 ' + pct(d.withRate) + '（' + d.withSig + '/' + d.withN + '），' + lb.withoutText + '时 ' + pct(d.withoutRate) + '（' + d.withoutSig + '/' + d.withoutN + '），相差 ' + pp(d.gap) + ' 个百分点。';
+    } else if (res.dimensions.length) {
+      result += ' 当前可比较的合理选择之间，显著率没有明显差别。';
+    } else {
+      result += ' 当前没有可比较的二元选择；这个结论只覆盖单一设定。';
+    }
+    var covText = res.covariates.length ? '「' + res.covariates.join('、') + '」的全部子集（含空集）' : '无协变量这一种设定';
+    var polText = res.outlierPolicies.map(function (p) { return p === 'all' ? '保留全部观测' : '剔除 |z|>3 的异常值'; }).join(' / ');
+    var method = '方法：以「' + res.outcome + '」为结局，以「' + res.group + '」为分组（比较 ' + res.groupA + ' − ' + res.groupB + '），对' + covText + '分别拟合 OLS 线性可加模型，并采用异常值政策：' + polText + '。共穷举 ' + res.totalEnumerated + ' 个模型，其中 ' + res.validCount + ' 个有效、' + res.skippedCount + ' 个跳过（n<10、每组<2、df<2 或不满秩）。逐模型记录组别系数的双侧 t 检验 p 值，以 α = ' + res.alpha + ' 判断显著。';
+    var limits = '边界：这是对所选线性可加模型与选择集的稳健性体检，不是预先注册的分析计划，也不是因果推断或对错判决；p < .05 只是一个约定，未做多重比较校正，逐模型成列删除也可能引入偏差。';
+    limits += state.isDemo ? ' 本页用的是 120 名虚构学生的模拟数据，只用于演示方法，不能当作现实发现。' : ' 数据只在你的浏览器内存里计算，没有上传；请结合研究设计解读。';
+    var title = '稳不稳 · 数据结论稳健性体检：' + v.label;
+    return { title: title, result: result, method: method, limits: limits, all: [title, '', '【结果】' + result, '', '【方法】' + method, '', '【边界】' + limits].join('\n') };
+  }
+
+  function renderReportKit(res) {
+    var t = reportTexts(); if (!t) return;
+    var elResult = $('rkResult'), elMethod = $('rkMethod'), elLimits = $('rkLimits');
+    if (elResult) elResult.textContent = t.result;
+    if (elMethod) elMethod.textContent = t.method;
+    if (elLimits) elLimits.textContent = t.limits;
+    var st = $('rkStatus'); if (st) st.textContent = '';
+    var ps = $('printSheet');
+    if (!ps) return;
+    var v = res.verdict, d = res.dimensions && res.dimensions[0];
+    var topText = d && d.gap > 0 ? esc(d.title) + '：相差 ' + pp(d.gap) + ' 个百分点' : '没有明显的最致命选择';
+    var source = state.isDemo ? '模拟数据 · 仅演示（120 名虚构学生）' : '本地上传 · ' + esc(state.fileName || 'CSV') + '（未上传）';
+    ps.innerHTML = '<div class="ps-top">' +
+      '<div><div class="ps-brand"><span class="ps-seal">稳</span>稳不稳 · 数据结论稳健性体检单</div><div class="ps-label">VERDICT / 结论</div><h1>' + esc(v.label) + '：' + esc(v.headline) + '</h1><p class="ps-sentence">' + esc(res.directionNote) + '</p></div>' +
+      '<div class="ps-meta">' + esc(source) + '<br>生成于 ' + esc(new Date().toLocaleString('zh-CN', { hour12: false })) + '<br>只读体检 · 不是判决书</div></div>' +
+      '<div class="ps-stats"><div class="ps-stat"><b>' + v.sigCount + ' / ' + v.nSpecs + '</b><span>合理分析中显著（α = ' + res.alpha + '） · ' + pct(v.sigRate) + '</span></div>' +
+      '<div class="ps-stat"><b>' + esc(topText) + '</b><span>最要命的选择</span></div>' +
+      '<div class="ps-stat"><b>' + res.validCount + ' / ' + res.skippedCount + '</b><span>有效模型 / 跳过模型</span></div></div>' +
+      '<h2>把结果写清楚（自动生成，可改）</h2>' +
+      '<div class="ps-sec"><b>01 · 结果句</b><p>' + esc(t.result) + '</p></div>' +
+      '<div class="ps-sec"><b>02 · 方法句</b><p>' + esc(t.method) + '</p></div>' +
+      '<div class="ps-sec"><b>03 · 边界句</b><p>' + esc(t.limits) + '</p></div>' +
+      '<div class="ps-foot">完整逐模型结果见同页「下载 JSON 摘要」。稳不稳 v' + esc(Stats.VERSION) + ' · 本地计算 · 没有上传数据。<br>PASS / FAIL 不是判决；请按你的研究设计、预注册和领域规范继续判断。</div>';
+  }
+
   function renderVerdict(res) {
     var v = res.verdict;
     var panel = $('verdictPanel');
@@ -361,6 +410,7 @@
       teaser.textContent = '当前没有可比较的二元选择（至少勾选 1 个协变量或同时纳入两种异常值政策）';
       teaser.href = '#overview';
     }
+    renderReportKit(res);
   }
 
   /* ============================== 04 规格曲线 + 选择矩阵 ============================== */
@@ -905,6 +955,24 @@
       } catch (e) { showToast('下载失败：' + (e && e.message ? e.message : '未知错误')); }
     });
 
+
+    // report kit: take-away copy + print
+    $('jumpReport').addEventListener('click', function () { var rk = $('reportKit'); if (rk) rk.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    $('printReport').addEventListener('click', function () { window.print(); });
+    $('reportKit').addEventListener('click', function (evt) {
+      var b = evt.target.closest ? evt.target.closest('[data-rk-copy]') : null;
+      if (!b) return;
+      var texts = reportTexts(); if (!texts) return;
+      var key = b.getAttribute('data-rk-copy');
+      var text = key === 'all' ? texts.all : texts[key];
+      if (!text) return;
+      copyText(text).then(function (ok) {
+        var msg = ok ? '已复制 ' + (key === 'all' ? '整段报告' : ({ result: '结果句', method: '方法句', limits: '边界句' }[key] || '文本')) + '。' : '浏览器不允许自动复制，请手动选择文本。';
+        var st = $('rkStatus'); if (st) st.textContent = msg + ' ✓';
+        showToast(msg);
+      });
+    });
+
     window.addEventListener('resize', function () { updateScrollHint(); });
 
     // uploaded file loading feedback
@@ -981,6 +1049,7 @@
     getResult: function () { return state.result; },
     getChartGeom: function () { return chartGeom; },
     verdictText: verdictText,
+    reportTexts: reportTexts,
     buildExportJSON: buildExportJSON
   };
 

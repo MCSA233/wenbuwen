@@ -186,6 +186,21 @@ def test_desktop(browser, base_url, label, do_shots):
     except Exception as e:
         check(False, "下载 JSON 摘要触发下载: " + str(e)[:120])
 
+
+    # --- report kit: auto-written result/method/limits + print sheet (2026-12-25) ---
+    rep = page.evaluate("() => WenApp.reportTexts()")
+    check(bool(rep and rep.get("all")), "报告包：能生成整段报告文本")
+    check(all(k in rep["result"] for k in ("57", "44.5%", "89.1", "不稳")), "报告包结果句含真实数字与结论标签")
+    check("不是预先注册" in rep["limits"] and "模拟数据" in rep["limits"], "报告包边界句含诚实边界与模拟数据标注")
+    check(all(k in rep["method"] for k in ("期末数学成绩", "组别", "OLS", "α = 0.05")), "报告包方法句含结局/分组/模型/阈值")
+    rk_dom = page.evaluate("() => ({r: document.getElementById('rkResult').textContent === WenApp.reportTexts().result, m: document.getElementById('rkMethod').textContent === WenApp.reportTexts().method, l: document.getElementById('rkLimits').textContent === WenApp.reportTexts().limits})")
+    check(all(rk_dom.values()), "报告包三段落显示与函数一致")
+    check(page.locator("#rkCopyAll").is_visible() and page.locator("#printReport").is_visible(), "报告包：复制整段/打印按钮可见")
+    page.emulate_media(media="print")
+    check(page.locator("#printSheet").is_visible() and "稳不稳" in page.locator("#printSheet").inner_text() and "结果句" in page.locator("#printSheet").inner_text(), "打印媒体下显示一页体检单（含结果句）")
+    page.emulate_media(media="screen")
+    check(not page.locator("#printSheet").is_visible(), "屏幕媒体下打印单隐藏")
+
     # --- upload demo.csv via file input → same demo, source upload ---
     page.locator("#fileInput").set_input_files(str(ROOT / "demo.csv"))
     page.wait_for_function("WenApp.state.source === 'upload' && WenApp.state.result.validCount === 128", timeout=10000)
@@ -216,7 +231,7 @@ def test_desktop(browser, base_url, label, do_shots):
         page.screenshot(path=str(SHOTS / "desktop-1440-full.png"), full_page=True)
         # readable section screenshots: hide sticky chrome so element clips stay clean
         page.add_style_tag(content=".site-header,.skip-link,.toast{display:none!important}")
-        for sel, name in [("#verdict", "desktop-1440-verdict.png"), ("#overview", "desktop-1440-overview.png"), ("#fatal", "desktop-1440-fatal.png"), ("#ledger", "desktop-1440-ledger.png"), ("#limits", "desktop-1440-limits.png")]:
+        for sel, name in [("#verdict", "desktop-1440-verdict.png"), ("#reportKit", "desktop-1440-report-kit.png"), ("#overview", "desktop-1440-overview.png"), ("#fatal", "desktop-1440-fatal.png"), ("#ledger", "desktop-1440-ledger.png"), ("#limits", "desktop-1440-limits.png")]:
             page.locator(sel).scroll_into_view_if_needed()
             page.wait_for_timeout(220)
             page.locator(sel).screenshot(path=str(SHOTS / name))
