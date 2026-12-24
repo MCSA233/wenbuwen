@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="稳不稳：中文、单页、零依赖的本地数据结论稳健性体检。上传 CSV，穷举所有合理的线性模型，看看换个做法，你的结论还站得住吗。">
+  <title>稳不稳 · 数据结论稳健性体检</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%231b1a17'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23f4efe4' font-family='SimSun,serif'%3E稳%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="稳不稳，回到页首">
+      <span class="seal" aria-hidden="true">稳</span>
+      <span class="brand-text"><span class="brand-name">稳不稳</span><span class="brand-sub">数据结论稳健性体检</span></span>
+      <span class="brand-ver">v0.1</span>
+    </a>
+    <nav class="site-nav" aria-label="页面目录">
+      <a href="#data">数据</a>
+      <a href="#settings">设定</a>
+      <a href="#verdict">结论</a>
+      <a href="#overview">全景</a>
+      <a href="#fatal">选择</a>
+      <a href="#limits">边界</a>
+    </nav>
+    <span class="local-badge"><span class="pulse" aria-hidden="true"></span>只在本机计算</span>
+  </header>
+
+  <main id="main">
+    <!-- ───────── HERO ───────── -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span>ROBUSTNESS CHECK</span><span class="eyebrow-rule" aria-hidden="true"></span><span>单页 · 零依赖 · 离线可用</span></p>
+        <h1 id="hero-title">换个合理做法，<br>你的结论<span class="hl">还站得住吗</span>？</h1>
+        <p class="hero-lede">上传一份研究数据，选好结局、分组和协变量。<br class="br-wide">我们把<strong>所有合理的选择</strong>各跑一遍，再告诉你——结论有多依赖这些选择。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#data">开始体检 <span aria-hidden="true">↓</span></a>
+          <button class="btn btn-ghost" id="heroUpload" type="button">上传我的 CSV</button>
+        </div>
+        <p class="hero-note"><span class="tiny-mark" aria-hidden="true">✳</span> 不是判定对错，是让你看到结论有多依赖分析选择。</p>
+      </div>
+      <aside class="hero-memo" aria-label="稳不稳能做什么">
+        <span class="tape" aria-hidden="true"></span>
+        <p class="memo-kicker">MEMO · 一次体检，回答三件事</p>
+        <ol class="memo-list">
+          <li><span class="memo-num">01</span><div><strong>结论变不变？</strong><p>协变量子集 × 异常值处理，全部摊开，看显著的比例和方向。</p></div></li>
+          <li><span class="memo-num">02</span><div><strong>哪个选择最要命？</strong><p>拿掉或加上哪一个变量，显著性才被改写？用百分点说话。</p></div></li>
+          <li><span class="memo-num">03</span><div><strong>凭什么这么说？</strong><p>每个模型都给出效应、95% 置信区间、p 值和样本量，点开就能核对。</p></div></li>
+        </ol>
+        <p class="memo-foot">不重新发明方法，只把 multiverse analysis 做成中文、免安装、打开即用的浏览器体检。</p>
+      </aside>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>OLS 线性模型</span><i>✳</i><span>全协变量子集枚举</span><i>✳</i><span>t 分布 95% 置信区间</span><i>✳</i><span>双侧 p 值</span><i>✳</i><span>异常值敏感性</span><i>✳</i><span>选择矩阵</span><i>✳</i><span>数据不出浏览器</span><i>✳</i>
+        <span>OLS 线性模型</span><i>✳</i><span>全协变量子集枚举</span><i>✳</i><span>t 分布 95% 置信区间</span><i>✳</i><span>双侧 p 值</span><i>✳</i><span>异常值敏感性</span><i>✳</i><span>选择矩阵</span><i>✳</i><span>数据不出浏览器</span><i>✳</i>
+      </div>
+    </div>
+
+    <!-- ───────── 01 DATA ───────── -->
+    <section class="section" id="data" aria-labelledby="data-title">
+      <div class="section-head">
+        <p class="section-label"><span class="sec-num">01</span><span>数据</span></p>
+        <div class="section-heading">
+          <h2 id="data-title">先把你手里的数据放进来</h2>
+          <p class="section-desc">一张整理好的 CSV 就够了：第一行是列名，每行是一位参与者。示例是<strong>模拟数据，仅演示</strong>；换你自己的文件时，数据只在浏览器内存里计算，不会上传到任何地方。</p>
+        </div>
+      </div>
+
+      <div class="data-grid">
+        <div class="panel upload-card">
+          <div class="card-head"><h3>载入数据</h3><span class="card-index">CSV → 本地</span></div>
+          <button class="dropzone" id="dropzone" type="button" aria-describedby="dropzoneHint">
+            <span class="dz-icon" aria-hidden="true">↥</span>
+            <span class="dz-title">把 CSV 拖到这里，或点击选择文件</span>
+            <span class="dz-sub" id="dropzoneHint">支持带引号、BOM、换行、缺失值的 CSV；UTF-8 优先，也会尝试 GBK</span>
+          </button>
+          <input id="fileInput" type="file" accept=".csv,text/csv" hidden>
+          <div class="upload-actions">
+            <button class="btn btn-ghost btn-sm" id="loadDemo" type="button">重新载入模拟示例</button>
+            <a class="text-link" href="demo.csv" download="稳不稳-示例数据.csv">下载示例 CSV</a>
+          </div>
+          <p class="notice" id="dataNotice" role="status" aria-live="polite"></p>
+          <div class="data-rules">
+            <p><strong>怎么读 CSV：</strong>第一行当列名；空行自动跳过；空单元格、NA / N/A / NaN / null / 缺失 都视为缺失；只在需要某个模型时，才把这个模型用到的列里有缺失的行排除（逐模型成列删除）。</p>
+          </div>
+        </div>
+
+        <div class="panel preview-card">
+          <div class="card-head">
+            <h3>数据预览 <span class="count" id="previewCount">—</span></h3>
+            <span class="tag tag-demo" id="dataTag">模拟数据 · 仅演示</span>
+          </div>
+          <p class="data-summary" id="dataSummary">正在读取…</p>
+          <div class="table-scroll" id="previewScroll" tabindex="0" aria-label="数据预览表格，可横向滚动">
+            <table class="preview-table" id="previewTable"></table>
+          </div>
+          <p class="field-note" id="previewNote"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── 02 SETTINGS ───────── -->
+    <section class="section" id="settings" aria-labelledby="settings-title">
+      <div class="section-head">
+        <p class="section-label"><span class="sec-num">02</span><span>设定</span></p>
+        <div class="section-heading">
+          <h2 id="settings-title">决定哪些「合理做法」纳入体检</h2>
+          <p class="section-desc">我们只穷举你在这里圈定的选择。没被圈进来的做法，不会出现在结论里——所以，选得诚实很重要。改动后会自动重新体检。</p>
+        </div>
+      </div>
+
+      <form id="configForm" novalidate>
+        <div class="panel config-card">
+          <div class="config-top">
+            <div class="field">
+              <label for="outcomeSelect">数字结局 <span class="req">必需</span></label>
+              <select id="outcomeSelect" name="outcome"></select>
+              <p class="field-note">连续数值；效应保持原单位，不做标准化或变换。</p>
+            </div>
+            <div class="field">
+              <label for="groupSelect">二分类分组 <span class="req">必需</span></label>
+              <select id="groupSelect" name="group"></select>
+              <p class="field-note">恰好 2 个非空组别。效应 = A 组均值 − B 组均值（调整后）。</p>
+            </div>
+            <div class="field">
+              <label for="directionSelect">哪一组算 A（正效应）</label>
+              <select id="directionSelect" name="direction"></select>
+              <p class="field-note" id="directionNote">正效应 = A 组结局更高；负值反之。</p>
+            </div>
+          </div>
+
+          <fieldset class="field field-cov">
+            <legend>数值协变量 <span class="legend-hint">可多选，最多 6 个 · 已选 <span id="covCount">0 / 6</span></span></legend>
+            <div class="cov-chips" id="covChips"></div>
+            <p class="field-note" id="covNote"></p>
+          </fieldset>
+
+          <fieldset class="field field-outlier">
+            <legend>异常值处理 <span class="legend-hint">两种都保留 → 两种都当作方案；至少保留一种</span></legend>
+            <div class="outlier-options">
+              <label class="check-option"><input type="checkbox" id="outlierAll" checked disabled><span class="checkmark" aria-hidden="true"></span><span><strong>保留全部观测</strong><small>始终纳入；不按异常值删行</small></span></label>
+              <label class="check-option"><input type="checkbox" id="outlierTrim" checked><span class="checkmark" aria-hidden="true"></span><span><strong>去掉 |z| &gt; 3 的异常值</strong><small>z 按原始结局的均值与样本标准差（n−1）计算</small></span></label>
+            </div>
+            <p class="field-note" id="outlierNote"></p>
+          </fieldset>
+
+          <div class="run-bar">
+            <div class="run-plan">
+              <span class="run-plan-label">体检计划</span>
+              <strong id="planText">2<sup>k</sup> 个模型</strong>
+              <span id="planNote">协变量全子集（含空集）× 异常值政策</span>
+            </div>
+            <div class="run-actions">
+              <span class="run-status" id="runStatus" role="status" aria-live="polite"></span>
+              <button class="btn btn-primary" id="runBtn" type="submit">重新体检 <span aria-hidden="true">↓</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="alert" id="configError" role="alert" hidden></div>
+      </form>
+    </section>
+
+    <div class="empty-state box" id="emptyState" hidden>
+      <p class="empty-kicker">还差一步</p>
+      <h2 id="emptyTitle">这份数据还不太适合直接体检</h2>
+      <p id="emptyText"></p>
+    </div>
+
+    <!-- ───────── RESULTS ───────── -->
+    <div id="results">
+      <!-- 03 VERDICT -->
+      <section class="section" id="verdict" aria-labelledby="verdict-title">
+        <div class="section-head">
+          <p class="section-label"><span class="sec-num">03</span><span>结论</span></p>
+          <div class="section-heading">
+            <h2 id="verdict-title">体检结论</h2>
+            <p class="section-desc">先把话说清楚：在<strong>你认可的合理做法</strong>里，这个结论到底有多稳？</p>
+          </div>
+        </div>
+
+        <article class="verdict-panel" id="verdictPanel" aria-labelledby="verdictHeadline">
+          <div class="verdict-top">
+            <p class="verdict-kicker"><span class="vp-rule" aria-hidden="true"></span>VERDICT <span id="verdictDataTag" class="verdict-data-tag">模拟数据 · 仅演示</span></p>
+            <div class="verdict-tools">
+              <button class="tool-btn" id="copyVerdict" type="button">复制结论</button>
+              <button class="tool-btn" id="downloadJson" type="button">下载 JSON 摘要</button>
+            </div>
+          </div>
+
+          <div class="verdict-main">
+            <div class="verdict-copy">
+              <div class="stamp" id="verdictStamp" aria-hidden="true">不稳</div>
+              <h2 class="verdict-headline" id="verdictHeadline">—</h2>
+              <p class="verdict-sentence" id="verdictSentence">—</p>
+              <p class="verdict-direction" id="verdictDirection">—</p>
+              <a class="verdict-teaser" id="verdictTeaser" href="#fatal">—</a>
+            </div>
+            <div class="verdict-stats" aria-label="关键数字">
+              <div class="vstat vstat-hero">
+                <span class="vstat-label">达到 p &lt; .05 的方案</span>
+                <span class="vstat-value"><span id="statSig">—</span><span class="vstat-den"> / <span id="statN">—</span></span></span>
+                <span class="vstat-sub"><span id="statRate">—</span> 的合理分析显著</span>
+              </div>
+              <div class="vstat-grid">
+                <div class="vstat"><span class="vstat-label">同向显著</span><span class="vstat-value sm" id="statSame">—</span></div>
+                <div class="vstat"><span class="vstat-label">反向显著</span><span class="vstat-value sm" id="statOpposite">—</span></div>
+                <div class="vstat"><span class="vstat-label">有效样本量</span><span class="vstat-value sm" id="statSampleN">—</span></div>
+                <div class="vstat"><span class="vstat-label">有效方案 / 跳过</span><span class="vstat-value sm" id="statValidSkip">—</span></div>
+              </div>
+            </div>
+          </div>
+
+          <details class="verdict-rules">
+            <summary>这个「稳 / 不稳」是怎么判的？</summary>
+            <p id="verdictRules"></p>
+            <p class="field-note">不是统计检验的“通过证书”，只是一张把多种合理做法放在一起的体检单。p 值、选择集都依赖约定，详见下方「边界」。</p>
+          </details>
+        </article>
+      </section>
+
+      <!-- 04 OVERVIEW -->
+      <section class="section" id="overview" aria-labelledby="overview-title">
+        <div class="section-head">
+          <p class="section-label"><span class="sec-num">04</span><span>全景</span></p>
+          <div class="section-heading">
+            <h2 id="overview-title">把所有合理做法，一次摊开</h2>
+            <p class="section-desc">上图每一列是一个模型，按效应从大到小排；下图是它对应的选择。悬停或点击任意一列，查看这个模型的设定、样本量和检验结果。</p>
+          </div>
+        </div>
+
+        <div class="panel chart-card">
+          <div class="chart-top">
+            <div class="chart-legend" aria-label="图例">
+              <span class="lg"><i class="lg-dot pos" aria-hidden="true"></i>显著 · 正向</span>
+              <span class="lg"><i class="lg-dot neg" aria-hidden="true"></i>显著 · 反向</span>
+              <span class="lg"><i class="lg-dot ns" aria-hidden="true"></i>不显著</span>
+              <span class="lg"><i class="lg-whisker" aria-hidden="true"></i>95% CI</span>
+              <span class="lg"><i class="lg-zero" aria-hidden="true"></i>零线（无差异）</span>
+            </div>
+            <span class="chart-sort">按效应 ↓ 排序 · 每列 = 1 个模型</span>
+          </div>
+
+          <div class="chart-scroll" id="chartScroll" tabindex="0" aria-label="规格曲线与选择矩阵，可横向滚动">
+            <div class="chart-stage" id="chartHost"></div>
+          </div>
+          <p class="scroll-hint" id="scrollHint" aria-hidden="true">← 左右滑动查看完整曲线与矩阵 →</p>
+
+          <div class="spec-detail" id="specDetail" aria-live="polite">
+            <div class="sd-meta">
+              <div class="sd-top"><span class="sd-id" id="sdId">方案 #—</span><span class="sd-badge" id="sdBadge">—</span></div>
+              <p class="sd-model" id="sdModel">—</p>
+              <div class="sd-tags" id="sdTags"></div>
+            </div>
+            <div class="sd-values">
+              <div class="sd-val"><span class="sd-k">组间效应（原单位）</span><span class="sd-v" id="sdEffect">—</span></div>
+              <div class="sd-val"><span class="sd-k">95% 置信区间</span><span class="sd-v" id="sdCI">—</span></div>
+              <div class="sd-val"><span class="sd-k">p 值（双侧）</span><span class="sd-v" id="sdP">—</span></div>
+              <div class="sd-val"><span class="sd-k">样本量 n / df</span><span class="sd-v" id="sdN">—</span></div>
+            </div>
+            <div class="sd-nav">
+              <button class="nav-btn" id="specPrev" type="button" aria-label="上一个方案">←</button>
+              <span class="sd-hint" id="sdHint">点图固定查看</span>
+              <button class="nav-btn" id="specNext" type="button" aria-label="下一个方案">→</button>
+            </div>
+          </div>
+          <p class="chart-foot" id="chartFoot"></p>
+        </div>
+      </section>
+
+      <!-- 05 FATAL CHOICE -->
+      <section class="section" id="fatal" aria-labelledby="fatal-title">
+        <div class="section-head">
+          <p class="section-label"><span class="sec-num">05</span><span>选择</span></p>
+          <div class="section-heading">
+            <h2 id="fatal-title">最致命的一个选择</h2>
+            <p class="section-desc">把全部模型按某一个二元选择分成两半，比较两边的显著率。差距最大的那一个，就是最影响结论的“开关”。这是边际比较，不是因果。</p>
+          </div>
+        </div>
+        <div id="fatalTop"></div>
+        <div class="panel dims-card">
+          <div class="dims-head">
+            <h3>每个选择，各有多要命</h3>
+            <p>显著率 = 该组中 p &lt; .05 的方案数 ÷ 该组方案数。按差距从大到小排。</p>
+          </div>
+          <div id="dimsList" class="dims-list"></div>
+          <p class="field-note dims-note">各项选择彼此相关（例如控制基线成绩的模型，往往也控制别的变量），所以这是“边际显著率差”，不是把其他选择固定住的因果效应；样本量差异也会混在里面。</p>
+        </div>
+      </section>
+
+      <!-- 06 LEDGER -->
+      <section class="section" id="ledger" aria-labelledby="ledger-title">
+        <div class="section-head">
+          <p class="section-label"><span class="sec-num">06</span><span>细账</span></p>
+          <div class="section-heading">
+            <h2 id="ledger-title">样本量在变，结论翻在哪一步</h2>
+            <p class="section-desc">逐模型成列删除意味着：选了不同的协变量，进入模型的参与者也会变。下面把样本量的变化、以及“只差一个选择、显著性就翻盘”的成对方案摊开。</p>
+          </div>
+        </div>
+        <div class="ledger-grid">
+          <div class="panel">
+            <div class="card-head"><h3>样本量与显著数</h3><span class="card-index">按异常值政策</span></div>
+            <div class="table-scroll"><table class="ledger-table" id="sampleTable"><thead><tr><th scope="col">异常值处理</th><th scope="col">方案数</th><th scope="col">n 范围</th><th scope="col">显著</th></tr></thead><tbody id="sampleTableBody"></tbody></table></div>
+            <p class="field-note" id="sampleNote"></p>
+            <div class="card-head sub-head"><h3>样本量随协变量个数变化</h3><span class="card-index">同一种数据，不同的“完整样本”</span></div>
+            <div class="table-scroll"><table class="ledger-table" id="covCountTable"><thead><tr><th scope="col">纳入协变量个数</th><th scope="col">方案数</th><th scope="col">n 范围</th><th scope="col">显著率</th></tr></thead><tbody id="covCountBody"></tbody></table></div>
+          </div>
+          <div class="panel flips-panel">
+            <div class="card-head"><h3>翻盘最快：只差一个选择</h3><span class="card-index">按效应差排序 · Top 3</span></div>
+            <p class="field-note flips-intro">下面每对模型只差一个选择（多控制/少控制一个变量，或多剔除/不剔除异常值），却一个显著、一个不显著。</p>
+            <div id="flipsList"></div>
+            <p class="field-note" id="flipsNote"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ───────── 07 LIMITS ───────── -->
+    <section class="section" id="limits" aria-labelledby="limits-title">
+      <div class="section-head">
+        <p class="section-label"><span class="sec-num">07</span><span>边界</span></p>
+        <div class="section-heading">
+          <h2 id="limits-title">它能替你看见什么，不能替你决定什么</h2>
+          <p class="section-desc">体检单不是判决书。下面这些，是我们希望你带着一起离开的清醒。</p>
+        </div>
+      </div>
+
+      <div class="limits-grid">
+        <div class="panel method-card">
+          <div class="card-head"><h3>我们到底算了什么</h3><span class="card-index">方法</span></div>
+          <ol class="method-list">
+            <li><strong>模型。</strong>对每个方案拟合带截距的 OLS：<code>y = β₀ + β₁·组别 + Σ βⱼ·协变量ⱼ + ε</code>。组别按 A=1、B=0 编码，<code>β₁</code> 就是调整后的「A 均值 − B 均值」，单位与结局一致。</li>
+            <li><strong>穷举。</strong>若勾选 k 个协变量（k≤6）、纳入 m 种异常值政策（最多 2 种），共跑 2<sup>k</sup> × m 个模型（含空协变量集）。示例 k=6、m=2 → 128 个。</li>
+            <li><strong>检验。</strong>每个模型的组别系数用双侧 t 检验，df = n − 参数个数；95% CI = β₁ ± t<sub>.975, df</sub>·SE。p 值由不完全 Beta 函数给出的精确 t 分布计算，不用正态近似。</li>
+            <li><strong>异常值。</strong>z = (原始结局 − 均值) ÷ 样本标准差（n−1），|z| &gt; 3 者剔除；该规则对全部模型使用同一批标记，不随协变量改变。</li>
+            <li><strong>有效性。</strong>n ≥ 10、每组 ≥ 2、df ≥ 2、设计矩阵满秩且结果有限，才计入方案；否则跳过并计入「跳过」。缺失值按模型逐列删除（listwise）；异常值标记只基于结局。</li>
+            <li><strong>判定。</strong>p &lt; .05 记为显著。同向显著占全部有效方案 ≥ 90% → 稳；≥ 75% → 大体稳；其余仍存在显著 → 不稳；出现反向显著 → 不稳；全部不显著 → 全不显著。</li>
+          </ol>
+        </div>
+        <div class="panel limits-card">
+          <div class="card-head"><h3>它不能替你回答什么</h3><span class="card-index">边界</span></div>
+          <ul class="limits-list">
+            <li><strong>只管线性、可加模型。</strong>没有交互项、非线性、稳健回归、多层模型，也没有变换结局；现实里的合理做法远不止这一组。</li>
+            <li><strong>选择集由你定义。</strong>“体检通过”只说明在这份清单里站得住；没被纳入的做法（如不同的排除标准、相反的因果结构）没有被检查。</li>
+            <li><strong>p &lt; .05 是约定，不是真理。</strong>换成 p &lt; .01 或效应量、置信区间，结论都可能不同；我们固定 .05 只是为了让规则透明。</li>
+            <li><strong>多模型不校正。</strong>我们展示全部模型，但没有做多重比较校正；这样的全景本身就是探索性的，不宜把“显著比例”当成确证概率。</li>
+            <li><strong>不能说明因果。</strong>控制协变量不等于消除混杂；观测数据里的效应估计仍可能有偏；选择哪些协变量本身也可能受结果影响。</li>
+            <li><strong>缺失值不是小事。</strong>逐模型删除只在“缺失与结果无关”时省心；系统性的缺失会改变样本构成，n 的变化就是提醒。</li>
+            <li><strong>显著 ≠ 重要，不显著 ≠ 无效应。</strong>样本量、测量误差、范围限制都会影响 p；请同时看效应大小和 95% CI。</li>
+            <li><strong>演示数据是模拟的。</strong>示例数字为演示方法而人为生成，不是真实研究，也未经过外部用户验证；v0.1 未经独立效度检验。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="prior-art">
+        <p class="eyebrow"><span>NOT FIRST, AND NOT A PROOF</span><span class="eyebrow-rule" aria-hidden="true"></span></p>
+        <p class="prior-text"><strong>先说清楚：多重宇宙分析 / 规格曲线不是我们发明的，稳不稳也不是首个同类工具。</strong>方法源头包括 Steegen 等（2016）的 multiverse analysis 与 Simonsohn、Simmons、Nelson（2020）的 specification curve analysis；已有工具与实现包括 <strong>MultiverseMA、multiverse-studio、Milliways、R 包 specr</strong> 等。稳不稳想做的不同之处很具体：<strong>纯浏览器、零依赖、中文、免安装</strong>，并把“哪个选择最改变显著性”的中文摘要放在最前面。它不是证明，不替代预注册、稳健性检验的完整论证或统计咨询。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand"><span class="seal seal-sm" aria-hidden="true">稳</span><span><strong>稳不稳</strong> · v0.1 · 数据结论稳健性体检</span></div>
+    <p class="footer-note">单页 · 零依赖 · 可离线 · 数据只在你的浏览器内存里。不是判定对错，是让你看到结论有多依赖分析选择。</p>
+    <p class="footer-meta"><a href="#top">回到顶部 ↑</a><span aria-hidden="true">/</span><span>方法先例：multiverse analysis · specification curve · specr · MultiverseMA · multiverse-studio · Milliways</span></p>
+  </footer>
+
+  <noscript><div class="noscript">稳不稳 需要 JavaScript 才能工作。所有计算都在你的浏览器本地完成，不会上传数据。</div></noscript>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="stats.js"></script>
+  <script src="demo-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
