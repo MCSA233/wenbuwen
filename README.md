@@ -1,5 +1,7 @@
 # 稳不稳 · v0.1
 
+**在线版：** https://mcsa233.github.io/wenbuwen/　·　**GitHub：** https://github.com/MCSA233/wenbuwen
+
 > **换个合理做法，你的结论还站得住吗？**
 > 中文、单页、零依赖、在浏览器本地运行的「数据结论稳健性体检」。不是判定对错，是让你看到结论有多依赖分析选择。
 
@@ -133,3 +135,7 @@ node tests/test.mjs
 **稳不稳 v0.1** · 单页 · 零依赖 · 离线可用 · 数据只在浏览器内存里 · 不是判定对错，是让你看到结论有多依赖分析选择。
 
 无网络请求、无分析上报、无 Cookie、无 localStorage 持久化；刷新即清空。
+
+## 同系列
+- **一票翻盘 FlipOne**：你的显著结论，离翻盘只差几个数据点？ https://mcsa233.github.io/flipone/ （https://github.com/MCSA233/flipone）
+- **OracleForge**：给 AI 改写的代码出一张原版行为考卷。 https://github.com/MCSA233/oracle-forge
