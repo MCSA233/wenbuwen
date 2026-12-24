@@ -957,7 +957,11 @@
 
 
     // report kit: take-away copy + print
-    $('jumpReport').addEventListener('click', function () { var rk = $('reportKit'); if (rk) rk.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    $('jumpReport').addEventListener('click', function () {
+      var rk = $('reportKit'); if (!rk) return;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      rk.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    });
     $('printReport').addEventListener('click', function () { window.print(); });
     $('reportKit').addEventListener('click', function (evt) {
       var b = evt.target.closest ? evt.target.closest('[data-rk-copy]') : null;

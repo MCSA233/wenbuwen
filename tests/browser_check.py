@@ -168,6 +168,8 @@ def test_desktop(browser, base_url, label, do_shots):
     s3 = page.evaluate("() => ({verdict: WenApp.state.result.verdict.label, level: WenApp.state.result.verdict.level, top: WenApp.state.result.dimensions[0].name, pts: document.querySelectorAll('#specSvg .pt').length})")
     check(s3["verdict"] == "全不显著" and s3["level"] == "null" and s3["pts"] == 64, "不控制基线成绩：64 个模型全不显著 → 结论 全不显著")
     check(s3["top"] != "基线成绩", "被取消的协变量不再作为最致命选择")
+    rep3 = page.evaluate("() => WenApp.reportTexts()")
+    check("全不显著" in rep3["all"] and "64" in rep3["result"] and "全不显著" in rep3["result"], "取消基线成绩后，报告包结果句同步变为全不显著（64 个模型）")
     page.locator('input[data-cov="基线成绩"]').check(force=True)
     page.wait_for_function("WenApp.state.result.validCount === 128 && WenApp.state.result.verdict.sigCount === 57", timeout=8000)
     page.wait_for_timeout(300)
@@ -197,8 +199,14 @@ def test_desktop(browser, base_url, label, do_shots):
     check(all(rk_dom.values()), "报告包三段落显示与函数一致")
     check(page.locator("#rkCopyAll").is_visible() and page.locator("#printReport").is_visible(), "报告包：复制整段/打印按钮可见")
     page.emulate_media(media="print")
+    page.set_viewport_size({"width": 794, "height": 1123})  # A4 at 96dpi; print media wraps to this width
+    page.wait_for_timeout(150)
     check(page.locator("#printSheet").is_visible() and "稳不稳" in page.locator("#printSheet").inner_text() and "结果句" in page.locator("#printSheet").inner_text(), "打印媒体下显示一页体检单（含结果句）")
+    pbox = page.locator("#printSheet").bounding_box()
+    check(pbox and pbox["height"] <= 1123.2, "A4 视口下打印单量得高度 %.1fpx，能放进一页 A4（1123px@96dpi）" % (pbox["height"] if pbox else -1))
     page.emulate_media(media="screen")
+    page.set_viewport_size({"width": 1440, "height": 980})
+    page.wait_for_timeout(120)
     check(not page.locator("#printSheet").is_visible(), "屏幕媒体下打印单隐藏")
 
     # --- upload demo.csv via file input → same demo, source upload ---
